@@ -1,0 +1,17 @@
+@model Reservation
+@{
+    ViewData["Title"] = "Rezervasyonu Sil";
+}
+
+@* Admin için rezervasyon silme onay ekranı. *@
+<div class="form-card">
+    <h1 class="h3 mb-3">Rezervasyonu Sil</h1>
+    <p><strong>@Model.Car?.Marka @Model.Car?.Model</strong> için olan rezervasyonu silmek istediğinize emin misiniz?</p>
+    <p class="text-secondary">Bu işlem soft delete uygular. Kayıt veritabanında kalır ama sistem ekranlarında gösterilmez.</p>
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Sil</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</div>

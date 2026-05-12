@@ -1,0 +1,145 @@
+@model IEnumerable<Car>
+@{
+    ViewData["Title"] = "Filo";
+    var selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+    var categories = ViewBag.Categories as List<CarCategoryLookup> ?? new();
+
+    @* Filo vitrini; kategoriye göre listelenen araç kartlarını gösterir. *@
+    string GetCategoryLabel(int categoryId) => categories.FirstOrDefault(x => x.Id == categoryId)?.Ad ?? "Kategori";
+    string GetCategoryDescription(int categoryId) => categories.FirstOrDefault(x => x.Id == categoryId)?.Aciklama ?? string.Empty;
+
+    var groupedCars = Model
+        .GroupBy(x => x.KategoriId)
+        .OrderBy(x => x.Key)
+        .ToList();
+}
+
+<section class="catalog-hero mb-4">
+    <div>
+        <span class="panel-caption">Araç Kategorileri</span>
+        <h1 class="display-6 fw-bold mb-2">Sana en uygun aracı filomuzdan seç</h1>
+        <p class="text-secondary mb-0">Ekonomik, orta, lüks ve SUV segmentlerindeki araçlarımızı tek ekranda inceleyebilirsin.</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">Yeni Araç Ekle</a>
+    }
+</section>
+
+<div class="catalog-filter mb-4">
+    <a asp-action="Index" class="catalog-chip @(selectedCategoryId is null ? "active" : string.Empty)">Tümü</a>
+    @foreach (var category in categories)
+    {
+        <a asp-action="Index" asp-route-kategoriId="@category.Id" class="catalog-chip @(selectedCategoryId == category.Id ? "active" : string.Empty)">
+            @category.Ad
+        </a>
+    }
+</div>
+
+@if (selectedCategoryId.HasValue)
+{
+    <section class="mb-5">
+        <div class="section-head">
+            <span class="panel-caption">@GetCategoryLabel(selectedCategoryId.Value)</span>
+            <h2 class="h3 mb-0">@GetCategoryDescription(selectedCategoryId.Value)</h2>
+        </div>
+        <div class="catalog-grid">
+            @foreach (var item in Model)
+            {
+                <article class="catalog-card">
+                    @if (item.HasPhoto)
+                    {
+                        <img src="@Url.Action("Photo", "Cars", new { id = item.Id })" alt="@item.Marka @item.Model" class="catalog-card-image" />
+                    }
+                    <div class="catalog-card-body">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                            <div>
+                                <span class="status-badge pending">@GetCategoryLabel(item.KategoriId)</span>
+                                <h3 class="h5 mt-2 mb-1">@item.Marka @item.Model</h3>
+                                <p class="text-secondary mb-0">@item.Plaka</p>
+                            </div>
+                            <strong class="catalog-price">@item.GunlukFiyat.ToString("C0")</strong>
+                        </div>
+                        <p class="catalog-copy">@(string.IsNullOrWhiteSpace(item.Aciklama) ? "Araç açıklaması yakında eklenecek." : item.Aciklama)</p>
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span class="catalog-status @(item.MusaitMi ? "available" : "passive")">@(item.MusaitMi ? "Müsait" : "Müsait Değil")</span>
+                            <div class="d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                @if (User.Identity?.IsAuthenticated ?? false)
+                                {
+                                    <a asp-controller="Reservations" asp-action="Create" asp-route-carId="@item.Id" class="btn btn-sm btn-primary">Rezervasyon</a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "Reservations", new { carId = item.Id })" class="btn btn-sm btn-primary">Giriş Yap</a>
+                                }
+                            </div>
+                        </div>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="d-flex gap-2 mt-3">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Güncelle</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            </div>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}
+else
+{
+    @foreach (var group in groupedCars)
+    {
+        <section class="mb-5">
+            <div class="section-head">
+                <span class="panel-caption">@GetCategoryLabel(group.Key)</span>
+                <h2 class="h3 mb-0">@GetCategoryDescription(group.Key)</h2>
+            </div>
+            <div class="catalog-grid">
+                @foreach (var item in group)
+                {
+                    <article class="catalog-card">
+                        @if (item.HasPhoto)
+                        {
+                            <img src="@Url.Action("Photo", "Cars", new { id = item.Id })" alt="@item.Marka @item.Model" class="catalog-card-image" />
+                        }
+                        <div class="catalog-card-body">
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                <div>
+                                    <span class="status-badge pending">@GetCategoryLabel(item.KategoriId)</span>
+                                    <h3 class="h5 mt-2 mb-1">@item.Marka @item.Model</h3>
+                                    <p class="text-secondary mb-0">@item.Plaka</p>
+                                </div>
+                                <strong class="catalog-price">@item.GunlukFiyat.ToString("C0")</strong>
+                            </div>
+                            <p class="catalog-copy">@(string.IsNullOrWhiteSpace(item.Aciklama) ? "Araç açıklaması yakında eklenecek." : item.Aciklama)</p>
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <span class="catalog-status @(item.MusaitMi ? "available" : "passive")">@(item.MusaitMi ? "Müsait" : "Müsait Değil")</span>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                    @if (User.Identity?.IsAuthenticated ?? false)
+                                    {
+                                        <a asp-controller="Reservations" asp-action="Create" asp-route-carId="@item.Id" class="btn btn-sm btn-primary">Rezervasyon</a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "Reservations", new { carId = item.Id })" class="btn btn-sm btn-primary">Giriş Yap</a>
+                                    }
+                                </div>
+                            </div>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="d-flex gap-2 mt-3">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Güncelle</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                </div>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+}

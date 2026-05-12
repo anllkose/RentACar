@@ -1,0 +1,239 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+
+    string GetStatusClass(int statusId) => statusId switch
+    {
+        1 => "pending",
+        2 => "approved",
+        3 => "cancelled",
+        _ => "rejected"
+    };
+}
+
+@* Admin panelindeki özet kartlar ve rezervasyon yönetimi görünümü. *@
+<section class="admin-hero rounded-4 p-4 p-lg-5 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+            <span class="badge text-bg-light mb-3">Yönetim Merkezi</span>
+            <h1 class="display-6 fw-bold mb-3">Admin paneli ile tüm operasyonu tek ekrandan yönet</h1>
+            <p class="text-secondary mb-4">
+                Araç durumu, rezervasyon onayları, kullanıcı yoğunluğu ve hızlı yönetim bağlantıları bu panelde toplandı.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Cars" asp-action="Create" class="btn btn-primary">Yeni Araç Ekle</a>
+                <a asp-controller="Reservations" asp-action="Index" class="btn btn-outline-dark">Rezervasyonlara Git</a>
+                @if (User.IsInRole("Yonetici"))
+                {
+                    <a asp-action="Users" class="btn btn-outline-light">Kullanıcı Yönetimi</a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="mini-summary">
+                <div class="mini-summary-item">
+                    <span>Toplam Kullanıcı</span>
+                    <strong>@Model.ToplamKullanici</strong>
+                </div>
+                <div class="mini-summary-item">
+                    <span>Admin / Yönetici</span>
+                    <strong>@Model.AdminSayisi / @Model.YoneticiSayisi</strong>
+                </div>
+                <div class="mini-summary-item">
+                    <span>Ortalama Günlük Fiyat</span>
+                    <strong>@Model.OrtalamaGunlukFiyat.ToString("C0")</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-metric">
+            <span>Toplam Araç</span>
+            <strong>@Model.ToplamArac</strong>
+            <small>Filodaki toplam kayıt</small>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-metric">
+            <span>Müsait Araç</span>
+            <strong>@Model.MusaitArac</strong>
+            <small>Rezervasyona açık araçlar</small>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-metric">
+            <span>Bekleyen</span>
+            <strong>@Model.BekleyenRezervasyon</strong>
+            <small>Onay bekleyen rezervasyon</small>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="admin-metric">
+            <span>Onaylanan</span>
+            <strong>@Model.OnaylananRezervasyon</strong>
+            <small>Aktif işlenen rezervasyon</small>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-xl-7">
+        <div class="table-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 mb-0">Bekleyen Rezervasyonlar</h2>
+                <a asp-controller="Reservations" asp-action="Index" asp-route-durumId="@LookupIds.ReservationStatus.Beklemede" class="btn btn-sm btn-outline-secondary">Tümünü Gör</a>
+            </div>
+            @if (Model.BekleyenRezervasyonlar.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Kullanıcı</th>
+                                <th>Araç</th>
+                                <th>Tarih</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.BekleyenRezervasyonlar)
+                            {
+                                <tr>
+                                    <td>@item.User?.AdSoyad</td>
+                                    <td>@item.Car?.Marka @item.Car?.Model</td>
+                                    <td>@item.BaslangicTarihi.ToString("dd.MM.yyyy") - @item.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                                    <td class="text-end">
+                                        <form asp-controller="Reservations" asp-action="UpdateStatus" method="post" class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Admin")" />
+                                            <input type="text" name="reddedilmeNedeni" class="form-control form-control-sm" style="min-width: 220px;" placeholder="Reddetme nedeni" />
+                                            <button type="submit" name="statusId" value="@LookupIds.ReservationStatus.Onaylandi" class="btn btn-sm btn-success">Onayla</button>
+                                            <button type="submit" name="statusId" value="@LookupIds.ReservationStatus.Reddedildi" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">Bekleyen rezervasyon bulunmuyor.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="content-card h-100">
+            <h2 class="h4 mb-3">Hızlı İşlemler</h2>
+            <div class="quick-actions">
+                <a asp-controller="Cars" asp-action="Create" class="quick-action-card">
+                    <strong>Araç Ekle</strong>
+                    <span>Filoya yeni araç tanımla</span>
+                </a>
+                <a asp-controller="Cars" asp-action="Index" class="quick-action-card">
+                    <strong>Araçları Yönet</strong>
+                    <span>Güncelle, sil, detayları kontrol et</span>
+                </a>
+                <a asp-controller="Reservations" asp-action="Index" class="quick-action-card">
+                    <strong>Rezervasyonları İncele</strong>
+                    <span>Onay, red ve iptal akışlarını yönet</span>
+                </a>
+                <a asp-controller="Account" asp-action="Register" class="quick-action-card">
+                    <strong>Yeni Kullanıcı Oluştur</strong>
+                    <span>Test veya demo kullanıcısı ekle</span>
+                </a>
+                @if (User.IsInRole("Yonetici"))
+                {
+                    <a asp-action="Users" class="quick-action-card">
+                        <strong>Kullanıcı Yönetimi</strong>
+                        <span>Admin ve Yönetici rollerini bu sayfadan yönet.</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="table-card h-100">
+            <h2 class="h4 mb-3">Son Rezervasyonlar</h2>
+            @if (Model.SonRezervasyonlar.Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var item in Model.SonRezervasyonlar)
+                    {
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between gap-3">
+                                <div>
+                                    <div class="fw-semibold">@item.Car?.Marka @item.Car?.Model</div>
+                                    <div class="small text-secondary">@item.User?.AdSoyad</div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="status-badge @GetStatusClass(item.DurumId)">
+                                        @(item.DurumBilgisi?.Ad ?? "-")
+                                    </span>
+                                    <a asp-controller="Reservations" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">
+                                        @(item.DurumId == LookupIds.ReservationStatus.Onaylandi ? "Mesajlaş" : "Detay")
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">Rezervasyon kaydı henüz yok.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="content-card h-100">
+            <h2 class="h4 mb-3">Son Kullanıcılar</h2>
+            @if (Model.SonKullanicilar.Any())
+            {
+                <div class="user-list">
+                    @foreach (var user in Model.SonKullanicilar)
+                    {
+                        <div class="user-chip">
+                            <strong>@user.AdSoyad</strong>
+                            <span>@user.Email</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">Kullanıcı kaydı yok.</p>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="content-card h-100">
+            <h2 class="h4 mb-3">Yoğun Araçlar</h2>
+            @if (Model.DusukMusaitliktekiAraclar.Any())
+            {
+                <div class="user-list">
+                    @foreach (var car in Model.DusukMusaitliktekiAraclar)
+                    {
+                        <div class="user-chip">
+                            <strong>@car.Marka @car.Model</strong>
+                            <span>@car.Reservations.Count(x => x.DurumId == LookupIds.ReservationStatus.Beklemede || x.DurumId == LookupIds.ReservationStatus.Onaylandi) aktif rezervasyon</span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">Yoğun araç bilgisi yok.</p>
+            }
+        </div>
+    </div>
+</section>

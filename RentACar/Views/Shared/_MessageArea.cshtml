@@ -1,0 +1,14 @@
+@* Uygulama genelinde gösterilen hata/başarı bildirim alanı. *@
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger shadow-sm message-alert" role="alert">
+        @errorMessage
+    </div>
+}
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success shadow-sm message-alert" role="alert">
+        @successMessage
+    </div>
+}

@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Erişim Engellendi";
+}
+
+@* Yetkisiz erişim denemelerinde kullanıcıya gösterilen bilgilendirme ekranı. *@
+<div class="form-card text-center">
+    <h1 class="h3 mb-3">Bu sayfaya erişim yetkin yok</h1>
+    <p class="text-secondary">Admin yetkisi gerektiren bir alana girmeye çalıştınız.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Anasayfaya Dön</a>
+</div>

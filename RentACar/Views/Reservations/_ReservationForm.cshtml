@@ -1,0 +1,88 @@
+@model ReservationFormViewModel
+
+@* Rezervasyon oluşturma ve düzenleme sayfalarının ortak form gövdesi. *@
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="BaslangicTarihi" class="form-label"></label>
+            <input asp-for="BaslangicTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control js-reservation-date" />
+            <span asp-validation-for="BaslangicTarihi" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="BitisTarihi" class="form-label"></label>
+            <input asp-for="BitisTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control js-reservation-date" />
+            <span asp-validation-for="BitisTarihi" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CarId" class="form-label"></label>
+        <select asp-for="CarId" asp-items="Model.Cars" class="form-select" id="carSelect">
+            <option value="">Araç seçin</option>
+        </select>
+        <div class="form-text">Tarih aralığını değiştirdiğinde uygun araç listesi otomatik güncellenir.</div>
+        <span asp-validation-for="CarId" class="text-danger"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="Notlar" class="form-label"></label>
+        <textarea asp-for="Notlar" rows="3" class="form-control"></textarea>
+        <span asp-validation-for="Notlar" class="text-danger"></span>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
+
+<script>
+    (() => {
+        const startInput = document.getElementById("BaslangicTarihi");
+        const endInput = document.getElementById("BitisTarihi");
+        const carSelect = document.getElementById("carSelect");
+        const reservationIdInput = document.getElementById("Id");
+
+        if (!startInput || !endInput || !carSelect) {
+            return;
+        }
+
+        const loadAvailableCars = async () => {
+            if (!startInput.value || !endInput.value) {
+                return;
+            }
+
+            const selectedValue = carSelect.value;
+            const params = new URLSearchParams({
+                baslangicTarihi: startInput.value,
+                bitisTarihi: endInput.value
+            });
+
+            if (reservationIdInput && reservationIdInput.value) {
+                params.append("reservationId", reservationIdInput.value);
+            }
+
+            const response = await fetch(`/Reservations/AvailableCars?${params.toString()}`);
+            if (!response.ok) {
+                return;
+            }
+
+            const cars = await response.json();
+            carSelect.innerHTML = '<option value="">Araç seçin</option>';
+
+            for (const car of cars) {
+                const option = document.createElement("option");
+                option.value = String(car.id);
+                option.textContent = car.text;
+                carSelect.appendChild(option);
+            }
+
+            if (selectedValue && [...carSelect.options].some(option => option.value === selectedValue)) {
+                carSelect.value = selectedValue;
+            }
+        };
+
+        for (const element of document.querySelectorAll(".js-reservation-date")) {
+            element.addEventListener("change", loadAvailableCars);
+        }
+    })();
+</script>

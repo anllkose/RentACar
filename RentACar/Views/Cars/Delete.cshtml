@@ -1,0 +1,16 @@
+@model Car
+@{
+    ViewData["Title"] = "Araç Sil";
+}
+
+@* Bir araç kaydını silmeden önce son onay ekranını gösterir. *@
+<div class="form-card">
+    <h1 class="h3 mb-3">Araç Sil</h1>
+    <p><strong>@Model.Marka @Model.Model</strong> aracını silmek istediğine emin misin?</p>
+    <p class="text-secondary">Aktif rezervasyonu olan araçlar silinemez.</p>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Sil</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</div>

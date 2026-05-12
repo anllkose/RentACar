@@ -1,0 +1,14 @@
+@model Car
+@{
+    ViewData["Title"] = "Araç Güncelle";
+}
+
+@* Mevcut araç kaydını güncellemek için kullanılan admin sayfası. *@
+<div class="form-card">
+    <h1 class="h3 mb-4">Araç Bilgilerini Güncelle</h1>
+    <partial name="_CarForm" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

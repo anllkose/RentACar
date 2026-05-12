@@ -1,0 +1,14 @@
+@model Car
+@{
+    ViewData["Title"] = "Araç Ekle";
+}
+
+@* Yeni araç eklemek için kullanılan admin sayfası. *@
+<div class="form-card">
+    <h1 class="h3 mb-4">Yeni Araç Ekle</h1>
+    <partial name="_CarForm" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

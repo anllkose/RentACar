@@ -1,0 +1,77 @@
+@model Car
+@{
+    ViewData["Title"] = "Araç Detayı";
+}
+
+@* Araç detayını ve ilgili rezervasyon geçmişini gösteren sayfa. *@
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="content-card h-100">
+            @if (Model.HasPhoto)
+            {
+                <img src="@Url.Action("Photo", "Cars", new { id = Model.Id })" alt="@Model.Marka @Model.Model" class="car-photo-cover mb-3" />
+            }
+            <h1 class="h3">@Model.Marka @Model.Model</h1>
+            <p class="text-secondary">@Model.Plaka</p>
+            <p><strong>Kategori:</strong> @(Model.KategoriBilgisi?.Ad ?? "-")</p>
+            <p><strong>Günlük Fiyat:</strong> @Model.GunlukFiyat.ToString("C0")</p>
+            <p><strong>Durum:</strong> @(Model.MusaitMi ? "Müsait" : "Müsait Değil")</p>
+            <p><strong>Açıklama:</strong> @(string.IsNullOrWhiteSpace(Model.Aciklama) ? "-" : Model.Aciklama)</p>
+            <div class="mt-4">
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <a asp-controller="Reservations" asp-action="Create" asp-route-carId="@Model.Id" class="btn btn-primary">Bu Araçla Rezervasyon Yap</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "Reservations", new { carId = Model.Id })" class="btn btn-primary">Giriş Yaparak Rezervasyon Oluştur</a>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="table-card h-100">
+            <h2 class="h5 mb-3">Rezervasyon Bilgisi</h2>
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                @if (Model.Reservations.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Kullanıcı</th>
+                                    <th>Tarih</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rezervasyon in Model.Reservations)
+                                {
+                                    <tr>
+                                        <td>@rezervasyon.User?.AdSoyad</td>
+                                        <td>@rezervasyon.BaslangicTarihi.ToString("dd.MM.yyyy") - @rezervasyon.BitisTarihi.ToString("dd.MM.yyyy")</td>
+                                        <td>@(rezervasyon.DurumBilgisi?.Ad ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-secondary mb-0">Bu araç için rezervasyon kaydı yok.</p>
+                }
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    <p class="text-secondary mb-0">Rezervasyon geçmişini görmek ve işlem başlatmak için giriş yapabilirsin.</p>
+                    <div>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Giriş Yap</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

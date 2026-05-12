@@ -1,0 +1,20 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build outputs
+**/bin/
+**/obj/
+
+# Logs
+*.log
+run-stdout.log
+run-stderr.log
+
+# Local database / machine-specific artifacts
+*.db
+
+# OS files
+Thumbs.db
+Desktop.ini

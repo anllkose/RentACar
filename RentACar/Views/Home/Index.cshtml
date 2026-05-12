@@ -1,0 +1,122 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Rent A Car";
+}
+
+@* Ana sayfadaki vitrin, özet metrikler ve yönlendirme alanlarını içerir. *@
+<section class="landing-hero mb-4">
+    <div class="landing-copy">
+        <span class="landing-kicker">Premium Mobility</span>
+    <h1>Şehir içi ve şehirler arası yolculuklar için hızlı, temiz ve güvenilir araç kiralama deneyimi.</h1>
+        <p>
+        Dakikalar içinde aracınızı seçin, tarih aralığını belirleyin ve rezervasyonunuzu yönetin.
+        Kurumsal yönetim paneli, rezervasyon onayı ve filo takibi aynı sistemde bir arada.
+        </p>
+        <div class="landing-actions">
+        <a asp-controller="Cars" asp-action="Index" class="btn btn-primary btn-lg">Araçları Keşfet</a>
+        <a asp-controller="Cars" asp-action="Index" asp-route-kategoriId="1" class="btn btn-outline-dark btn-lg">Kategorilere Git</a>
+        </div>
+        <div class="trust-strip">
+            <div>
+                <strong>@Model.ToplamArac+</strong>
+        <span>filo aracı</span>
+            </div>
+            <div>
+                <strong>@Model.MusaitArac</strong>
+                <span>hemen müsait</span>
+            </div>
+            <div>
+                <strong>@Model.BekleyenRezervasyon</strong>
+                <span>aktif talep</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="landing-showcase">
+        <div class="showcase-glow"></div>
+        <div class="showcase-card primary">
+            <span class="showcase-label">Aynı panelde</span>
+    <h2>Filo Yönetimi</h2>
+    <p>Admin ekipleri araç ekleme, güncelleme, fiyatlandırma ve rezervasyon onay süreçlerini tek merkezden yönetir.</p>
+        </div>
+        <div class="showcase-card secondary">
+            <span class="showcase-label">Canlı Durum</span>
+            <div class="showcase-metric">@Model.MusaitArac</div>
+    <p>Rezervasyona açık araç sayısı gerçek zamanlı olarak takip edilir.</p>
+        </div>
+        <div class="showcase-card accent">
+    <span class="showcase-label">Akıllı Kontrol</span>
+    <p>Tarih çakışma engeli sayesinde aynı araç için çift rezervasyon oluşmaz.</p>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="info-panel dark">
+            <span class="panel-caption">Neden Biz?</span>
+            <h2>Kurumsal görünüm, hızlı operasyon, sade deneyim.</h2>
+    <p>Hem son kullanıcı hem yönetici tarafını aynı çizgide buluşturan modern bir rent-a-car altyapısı.</p>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="feature-grid">
+            <article class="feature-tile">
+                <span>01</span>
+        <h3>Hızlı Rezervasyon</h3>
+        <p>Kullanıcı tarafında sade form akışı ile rezervasyon oluşturma ve güncelleme.</p>
+            </article>
+            <article class="feature-tile">
+                <span>02</span>
+        <h3>Rol Bazlı Yönetim</h3>
+        <p>Admin ve yönetici ayrımı ile operasyon ve yetki yönetimini birbirinden ayıran sistem.</p>
+            </article>
+            <article class="feature-tile">
+                <span>03</span>
+        <h3>Rezervasyon Kontrolü</h3>
+        <p>Tarih çakışması denetimiyle aynı araç için hatalı rezervasyon akışı engellenir.</p>
+            </article>
+            <article class="feature-tile">
+                <span>04</span>
+                <h3>Veritabanı Entegrasyonu</h3>
+                <p>EF Core migration altyapısı ile veri yapısı sürdürülebilir ve genişletilebilir kalır.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="content-card process-card">
+            <div class="section-head">
+                <span class="panel-caption">Kiralama Akışı</span>
+                <h2 class="h3 mb-0">Üç adımda aracını ayırt</h2>
+            </div>
+            <div class="process-list">
+                <div class="process-step">
+                    <strong>Araç seçimi</strong>
+                    <span>Filo ekranından müsait araçları incele ve sana uygun modeli belirle.</span>
+                </div>
+                <div class="process-step">
+                    <strong>Tarih planlama</strong>
+                    <span>Başlangıç ve bitiş tarihini seç, sistem çakışmaları otomatik kontrol etsin.</span>
+                </div>
+                <div class="process-step">
+                    <strong>Onay ve takip</strong>
+                    <span>Rezervasyon durumunu izle, admin onayı sonrasında süreci panelden yönet.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-ribbon">
+    <div>
+        <span class="panel-caption">Hazır mısın?</span>
+    <h2>Filoyu incele, rol bazlı yönetimi test et ve sistemi canlı senaryo ile kullan.</h2>
+    </div>
+    <div class="landing-actions">
+    <a asp-controller="Cars" asp-action="Index" class="btn btn-light btn-lg">Araç Listesi</a>
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-light btn-lg">Yönetim Paneli</a>
+    </div>
+</section>

@@ -1,0 +1,14 @@
+@model ReservationFormViewModel
+@{
+    ViewData["Title"] = "Rezervasyon Oluştur";
+}
+
+@* Yeni rezervasyon oluşturma ekranı. *@
+<div class="form-card">
+    <h1 class="h3 mb-4">Yeni Rezervasyon</h1>
+    <partial name="_ReservationForm" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
